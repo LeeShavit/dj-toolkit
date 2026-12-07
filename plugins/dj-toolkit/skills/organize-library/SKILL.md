@@ -9,8 +9,8 @@ This is the repeatable flow for sorting, tagging and importing a batch of tracks
 
 ## Hard rules
 1. **`protected_folders` are read-only.** No tags, moves, renames or deletes, ever. Read them only, to spot songs the user already owns. Match paths with a trailing separator. If the user asks to change a protected folder, confirm they mean to lift the rule first.
-2. New music goes to a **new folder** (`new_batches_go_to`, default `~/Music/DJ New <YYYY-MM>/<Genre>/`). Ask for the name first. A finished library stays finished.
-3. **One copy of each song**, but a radio edit and an extended mix, or two different remixes, are *different songs*. Keep both.
+2. Where new music goes depends on `new_batches_go_to`: a folder pattern (default `~/Music/DJ New <YYYY-MM>/<Genre>/`) means a **new folder** (ask for the name first; a finished library stays finished). `library` means **merge into the existing genre folders** of the active library folder: never overwrite a file there, and run the duplicate and radio-edit checks against the whole library before moving anything.
+3. **One copy of each song**. Two different remixes are *different songs*: keep both. A radio edit and the extended mix of the same mix are kept too, unless config has `drop_radio_if_extended: yes`, in which case the radio/short edit goes (Trash, after approval, and out of the DJ software) whenever the extended/club version of that same mix is in the library.
 4. Delete = move to Trash, only after the user says so. Never `rm`.
 5. No music file changes until the user approves the review page, and the DJ software must be quit first (`pgrep -x rekordbox`).
 6. Keep filenames unchanged unless two files truly collide.
@@ -68,12 +68,15 @@ Tag rules:
 - Clean labels of `℗ 2020` prefixes and "distributed by" text. Normalise keys to musical notation (rekordbox can show Camelot).
 - Remove downloader ads from comments (e.g. "Downloaded with OfflineDJ"). Keep `AUDIOCHECK` text.
 
-### 9. Verify and build the import file
+### 9. Verify and add to the DJ software
 - Compare every file's audio against the backup, check its genre tag, and remove source folders that are now empty.
-- rekordbox: base `~/Documents/rekordbox_organized.xml` on the fresh export, adding the new tracks plus a playlist folder for this batch (see `reference/verify_xml_example.py`). **Leave entries pointing into protected folders as they are.** Re-read the XML: no missing track locations and no dangling playlist keys. Report tracks that were already missing.
+- **rekordbox, automatic (default when `rekordbox_auto_add: yes` in config):** with rekordbox and its agent quit, run **rekordbox-tools** `rb.py add --folder "<library folder>"`, first on a copy of `master.db` (`--db COPY --yes`), then live after the user's go-ahead. Pass `--batch-playlist "New <YYYY-MM-DD>"` so the batch also lands in one playlist. It adds every file not yet in the collection, with title/artist/genre/year from the tags, straight into the playlist named like its genre folder (`--create-playlists` if one is missing). Nothing to import by hand: the user only runs **Analyze Track** on the new tracks. Then run `rb.py dedupe --library "<library folder>"` (add `--drop-radio` when config says `drop_radio_if_extended: yes`) and clear what it finds the same way, so the collection holds one entry per song. If tracks that were already in rekordbox moved, repoint them first (rekordbox-tools `map`/`plan`/`apply`), so they aren't added twice.
+- **rekordbox, manual (XML) fallback:** base `~/Documents/rekordbox_organized.xml` on the fresh export, adding the new tracks plus a playlist folder for this batch (see `reference/verify_xml_example.py`). **Leave entries pointing into protected folders as they are.** Re-read the XML: no missing track locations and no dangling playlist keys. Report tracks that were already missing.
 
 ### 10. Hand off (rekordbox)
-Give only the steps needed. If tracks that were already in rekordbox moved, run Auto Relocate first (**File → Library → Display All Missing Files**), or the import may add them twice. Then:
+After an automatic add: tell the user to open the batch playlist ("New <date>") in rekordbox, select all → **Analyze Track**. rekordbox has no watch folder, and its auto-analysis only runs on tracks it imports itself or loads to a deck, so this one click is the user's step (and **Reload Tag** if artwork is missing). Give the backup path. That's all.
+
+XML fallback: give only the steps needed. If tracks that were already in rekordbox moved, run Auto Relocate first (**File → Library → Display All Missing Files**), or the import may add them twice. Then:
 1. **Preferences → Advanced → Database → rekordbox xml**: set Imported Library to the XML.
 2. In the sidebar under **rekordbox xml**, right-click the new playlist folder → **Import to Collection**.
 3. In Collection, **Reload Tag** on tracks that were already there, then **Analyze Track**.

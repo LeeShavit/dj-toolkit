@@ -84,7 +84,11 @@ Got 31/35 ✅   (FLAC 22 · MP3 320 9)   → ~/Music/Downloads/get-songs
 Then update `platforms.md` with anything learned, such as hit rate or a quirk ("Offline DJ shows duplicate pop-ups only in its window"). That's how the skill gets better for this user over time.
 
 ### 7. Post-processing (only if configured)
-If `after_download` in config says so, hand off: e.g. move files into genre folders, tag them, or tell the user how to import into rekordbox / Serato. Don't touch library folders unless config allows it. Libraries are often carefully curated.
+**Batch folder:** if config has `batch_folder`, create it at the start of the run and collect every song of this run there: point Soulseek / streamrip output at it, and move each Offline DJ file in from `download_folder` once it's verified. The batch stays there until it's complete.
+
+**`after_download: organize-when-complete`:** when every track is either in the batch folder in its best mixing version, or reported as not found and the user has said to go ahead without it, run **organize-library** on the batch folder. It goes into the library per `new_batches_go_to`, then rekordbox `add --batch-playlist` + `dedupe`. Then remove the empty batch folder. Don't organize a half-finished batch.
+
+Otherwise, if `after_download` in config says so, hand off: e.g. move files into genre folders, tag them, or tell the user how to import into rekordbox / Serato. Don't touch library folders unless config allows it. Libraries are often carefully curated.
 
 ## Principles
 
