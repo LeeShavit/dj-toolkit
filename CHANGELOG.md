@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-07)
 - rekordbox-tools: `group` command (playlists into a playlist folder) and `add --playlist-folder`.
 - Download-to-library workflow: get-songs `batch_folder` (collect a run's songs in one folder) and `after_download: organize-when-complete`; organize-library `new_batches_go_to: library` (merge into existing genre folders); `rb.py add --batch-playlist NAME` (one playlist per batch → select all → Analyze Track).
 - rekordbox-tools: new `dedupe` command (duplicate entries, dead-path twins, extra identical files, optional radio edits with a same-mix extended) and a `remove` action in `apply`. New skill sections: duplicates in the collection, retiring an old library folder.
